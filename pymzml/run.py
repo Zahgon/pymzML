@@ -219,7 +219,7 @@ class Reader(object):
     @property
     def file_class(self):
         """Return file object in use."""
-        return type(self.info["file_object"].file_handler)
+        pass
 
     def _open_file(self, path_or_file, build_index_from_scratch=False):
         """
@@ -232,12 +232,7 @@ class Reader(object):
             (FileInterface): Wrapper class for compressed and uncompressed
                 mzml files
         """
-        return FileInterface(
-            path_or_file,
-            self.info["encoding"],
-            build_index_from_scratch=build_index_from_scratch,
-            index_regex=self.index_regex,
-        )
+        pass
 
     def _guess_encoding(self, mzml_file):
         """
@@ -249,11 +244,7 @@ class Reader(object):
         Returns:
             mzml_encoding (str): encoding type of the file
         """
-        match = regex_patterns.FILE_ENCODING_PATTERN.search(mzml_file.readline())
-        if match:
-            return bytes.decode(match.group("encoding"))
-        else:
-            return "utf-8"
+        pass
 
     def _determine_file_encoding(self, path):
         """
@@ -265,15 +256,7 @@ class Reader(object):
         Returns:
             mzml_encoding (str): encoding type of the file
         """
-        if os.path.exists(path):
-            if path.endswith(".gz") or path.endswith(".igz"):
-                import gzip
-
-                _open = gzip.open
-            else:
-                _open = open
-            with _open(path, "rb") as sniffer:
-                return self._guess_encoding(sniffer)
+        pass
 
     @staticmethod
     def _obo_version_validator(version):
@@ -290,54 +273,7 @@ class Reader(object):
         Returns:
             version_fixed (str): The checked obo version.
         """
-        obo_rgx = re.compile(r"(\d\.\d{1,2}\.\d{1,2})(_[rR][cC]\d{0,2})?")
-        obo_years_rgx = re.compile(r"20\d\d")
-        obo_year_version_dct = {
-            2012: "3.40.0",
-            2013: "3.50.0",
-            2014: "3.60.0",
-            2015: "3.75.0",
-            2016: "4.0.1",
-            2017: "4.1.0",
-            2018: "4.1.10",
-            2019: "4.1.22",
-            2024: "4.1.79",
-            2025: "4.1.188",
-        }
-        version_fixed = None
-        if obo_rgx.match(version):
-            version_fixed = version
-        else:
-            if obo_years_rgx.search(version):
-                years_found = obo_years_rgx.search(version)
-                if years_found:
-                    try:
-                        year = int(years_found.group(0))
-                    except ValueError:
-                        year = 2000
-
-                    if year in obo_year_version_dct:
-                        version_fixed = obo_year_version_dct[year]
-                    else:
-                        if year > 2019:
-                            version_fixed = "4.1.0"
-
-        if version_fixed:
-            # Check if the corresponding obo file existed in obo folder
-            obo_root = os.path.dirname(__file__)
-            obo_file = os.path.join(
-                obo_root,
-                "obo",
-                "psi-ms{0}.obo".format("-" + version_fixed if version_fixed else ""),
-            )
-            if os.path.exists(obo_file) or os.path.exists(obo_file + ".gz"):
-                pass
-            else:
-                version_fixed = "1.1.0"
-        else:
-            version_fixed = "1.1.0"
-
-        return version_fixed
+        pass
 
     def _init_obo_translator(self):
         """
@@ -348,13 +284,7 @@ class Reader(object):
             obo_translator (OboTranslator): translator class to translate
                 accessions to names
         """
-        # parse obo, check MS tags and if they are ok in minimum.py (minimum
-        # required) ...
-        if self.info.get("obo_version", None) is None:
-            self.info["obo_version"] = "4.1.79"
-        obo_translator = obo.OboTranslator.from_cache(version=self.info["obo_version"])
-
-        return obo_translator
+        pass
 
     def _init_iter(self):
         """
@@ -365,75 +295,7 @@ class Reader(object):
             mzml_iter (xml.etree.ElementTree._IterParseIterator): Iterator over
                 all element in the file starting with the first spectrum
         """
-        mzml_iter = iter(
-            ElementTree.iterparse(self.info["file_object"], events=("end", "start"))
-        )  # NOTE: end might be sufficient
-        _, self.root = next(mzml_iter)
-        self.info["chromatogram_count"] = None
-        self.info["spectrum_count"] = None
-        while True:
-            event, element = next(mzml_iter, ("END", "END"))
-            if element.tag.endswith("}mzML"):
-                if "version" in element.attrib and len(element.attrib["version"]) > 0:
-                    self.info["mzml_version"] = element.attrib["version"]
-                else:
-                    s = element.attrib[
-                        "{http://www.w3.org/2001/XMLSchema-instance}" "schemaLocation"
-                    ]
-                    self.info["mzml_version"] = re.search(
-                        r"[0-9]*\.[0-9]*\.[0-9]*", s
-                    ).group()
-            elif element.tag.endswith("}cv"):
-                if (
-                    not self.info["obo_version"]
-                    and element.attrib.get("id", None) == "MS"
-                ):
-                    obo_in_mzml = element.attrib.get("version", "1.1.0")
-                    self.info["obo_version"] = self._obo_version_validator(obo_in_mzml)
-
-            elif element.tag.endswith("}fileDescription"):
-                self.info["file_description"] = True
-                self.info["file_description_element"] = element
-            elif element.tag.endswith("}sampleList"):
-                self.info["sample_list"] = True
-                self.info["sample_list_element"] = element
-
-            elif element.tag.endswith("}referenceableParamGroupList"):
-                self.info["referenceable_param_group_list"] = True
-                self.info["referenceable_param_group_list_element"] = element
-
-            elif element.tag.endswith("}softwareList"):
-                self.info["software_list"] = True
-                self.info["software_list_element"] = element
-            elif element.tag.endswith("}instrumentConfigurationList"):
-                self.info["instrument_configuration_list"] = True
-                self.info["instrument_configuration_list_element"] = element
-            elif element.tag.endswith("}dataProcessingList"):
-                self.info["data_processing_list"] = True
-                self.info["data_processing_list_element"] = element
-            elif element.tag.endswith("}cvParam"):
-                if self.term_is_a_member(element.attrib.get("accession"), "MS:1000494"):
-                    self.info["instrument_name"] = element.attrib.get("name")
-
-            elif element.tag.endswith("}spectrumList"):
-                spec_cnt = element.attrib.get("count")
-                self.info["spectrum_count"] = int(spec_cnt) if spec_cnt else None
-                break
-            elif element.tag.endswith("}chromatogramList"):
-                chrom_cnt = element.attrib.get("count", None)
-                if chrom_cnt:
-                    self.info["chromatogram_count"] = int(chrom_cnt)
-                break
-            elif element.tag.endswith("}run"):
-                run_id = element.attrib.get("id")
-                start_time = element.attrib.get("startTimeStamp")
-                self.info["run_element"] = element
-                self.info["run_id"] = run_id
-                self.info["start_time"] = start_time
-            else:
-                pass
-        self.root.clear()
-        return mzml_iter
+        pass
 
     def __iter__(self):
         """Return self."""
@@ -441,7 +303,7 @@ class Reader(object):
 
     def next(self):
         """Function to return the next Spectrum element."""
-        return self.__next__()
+        pass
 
     def get_spectrum_count(self):
         """
@@ -450,7 +312,7 @@ class Reader(object):
         Returns:
             spectrum count (int): Number of spectra in file.
         """
-        return self.info["spectrum_count"]
+        pass
 
     def get_chromatogram_count(self):
         """
@@ -459,7 +321,7 @@ class Reader(object):
         Returns:
             chromatogram count (int): Number of chromatograms in file.
         """
-        return self.info["chromatogram_count"]
+        pass
 
     def get_spectrum(self, identifier):
         """
@@ -476,7 +338,7 @@ class Reader(object):
             This method provides the same functionality as using the indexing syntax
             (e.g., run[0]), but with a more explicit method name.
         """
-        return self[identifier]
+        pass
 
     def get_chromatogram(self, identifier):
         """
@@ -494,45 +356,10 @@ class Reader(object):
             if you want to access chromatograms by index. If skip_chromatogram is True,
             you can still access chromatograms by string identifiers (e.g., 'TIC').
         """
-        if isinstance(identifier, str):
-            return self[identifier]
-
-        if isinstance(identifier, int):
-            if self.get_chromatogram_count() is None:
-                raise Exception("No chromatograms found in the file")
-
-            if identifier >= self.get_chromatogram_count():
-                raise Exception(
-                    f"Chromatogram index {identifier} is out of range (0-{self.get_chromatogram_count()-1})"
-                )
-
-            # Reset the file pointer and iterate to find the chromatogram
-            temp_skip_chromatogram = self.skip_chromatogram
-            self.skip_chromatogram = False
-
-            self.info["file_object"].close()
-            self.info["file_object"] = self._open_file(
-                self.path_or_file, build_index_from_scratch=False
-            )
-            self.iter = self._init_iter()
-
-            chrom_count = 0
-            try:
-                for element in self:
-                    if isinstance(element, chromatogram.Chromatogram):
-                        if chrom_count == identifier:
-                            return element
-                        chrom_count += 1
-            finally:
-                # Restore original skip_chromatogram setting
-                self.skip_chromatogram = temp_skip_chromatogram
-
-            raise Exception(f"Chromatogram with index {identifier} not found")
-
-        raise ValueError("Identifier must be a string or an integer")
+        pass
 
     def close(self):
-        self.info["file_object"].close()
+        pass
 
     def term_is_a_member(self, tested_term, member_of_term):
         """
@@ -542,14 +369,7 @@ class Reader(object):
             is_member (bool) whether given term is a member of member_of_term
 
         """
-        is_member = False
-        try:
-            term_in = self.OT[tested_term]
-            if term_in:
-                is_member = self.OT.id[tested_term]["is_a"].startswith(member_of_term)
-        except KeyError:
-            print(f"term not found ({tested_term})")
-        return is_member
+        pass
 
 
 if __name__ == "__main__":

@@ -77,28 +77,20 @@ class MSNumpress:
 
     @property
     def decoded_data(self):
-        if self._decoded_data is None:
-            raise Exception("decoded data is not set")
-        return self._decoded_data
+        pass
 
     @decoded_data.setter
     def decoded_data(self, data):
-        if type(data) is not list and type(data) is not np.ndarray:
-            raise Exception("data must be list")
-        self._decoded_data = data
+        pass
 
     @property
     def encoded_data(self):
-        if self._encoded_data is None:
-            raise Exception("encoded data is not set")
-        return self._encoded_data
+        pass
 
     @encoded_data.setter
     def encoded_data(self, data):
         """Set the data."""
-        if type(data) is not bytearray:
-            raise Exception("data must be bytearray")
-        self._encoded_data = data
+        pass
 
     def _linear_fixed_point(self):
         """
@@ -108,18 +100,7 @@ class MSNumpress:
         Returns:
             fixed_point(int): scaling factor for linear prediction
         """
-        data = self.decoded_data
-        data_size = len(data)
-        if data_size == 0:
-            return 0
-        if data_size == 1:
-            return math.floor(0xFFFFFFFF) / data[0]
-        max_double = max(data[:2])
-        for i in range(2, data_size):
-            extrapol = data[i - 1] + (data[i - 1] - data[i - 2])
-            diff = data[i] - extrapol
-            max_double = max([max_double, math.ceil(abs(diff) + 1)])
-        return math.floor(0x7FFFFFFF / max_double)
+        pass
 
     def _slof_fixed_point(self):
         """
@@ -129,15 +110,7 @@ class MSNumpress:
         Returns:
             fixed_point(int): scaling factor for linear prediction
         """
-        data = self.decoded_data
-        if len(data) == 0:
-            return 0
-        max_double = 1
-        for i in range(len(data)):
-            x = math.log(data[i] + 1)
-            max_double = max([max_double, x])
-        fp = math.floor(0xFFFF / max_double)
-        return fp
+        pass
 
     def _encodeInt(self, integer):
         """
@@ -151,54 +124,7 @@ class MSNumpress:
         Returns:
             bytes (bytearray): encoded bytes
         """
-        mask = 0xF0000000
-
-        try:
-            integer_as_bytes = struct.pack(">i", integer)
-        except:
-            integer_as_bytes = None
-        init = integer & 0xF0000000
-        results = bytearray()
-
-        if integer_as_bytes == b"\x00\x00\x00\x00":
-            results.append(0x8)
-            x = 8
-
-        elif init == 0:
-            x = 0
-            for b in integer_as_bytes:
-                first_half_byte = (0xFF & b) >> 4
-                second_half_byte = 0xF & b
-                if first_half_byte == 0:
-                    x += 1
-                    if second_half_byte == 0:
-                        x += 1
-                        continue
-                    else:
-                        results.append(x)
-                        break
-                else:
-                    results.append(x)
-                    break
-
-        else:
-            for x in range(8):
-                m = mask >> 4 * x
-                if integer & m == m:
-                    continue
-                else:
-                    results.append(x + 8)
-                    break
-            if len(results) == 0:
-                results.append(x + 8)
-
-        if x < 8:
-            for m in range(8 - x):
-                r_to_l_mask = 0xF
-                np_byte = (integer >> 4 * m) & r_to_l_mask
-                results.append(np_byte)
-
-        return results
+        pass
 
     def _decodeInt(self, encodedInt):
         """
@@ -242,48 +168,7 @@ class MSNumpress:
         OUT:
             (b'\x50\x0c\x0f\x08\x51\x02\x03\x01\x23\x00') <class 'bytearray'>
         """
-
-        ints = [0 for x in range(3)]
-        data = self.decoded_data
-        fp = self._linear_fixed_point()
-
-        encoded_fixed_point = self._encode_fixed_point(fp)
-        result = bytearray(encoded_fixed_point)
-        if len(data) == 0:
-            return 8
-
-        ints[1] = int(round(data[0] * fp))
-
-        for i in range(4):
-            result.append((ints[1] >> (i * 8)) & 0xFF)
-
-        if len(data) == 1:
-            return 12
-
-        ints[2] = int(round(data[1] * fp))
-
-        for i in range(4):
-            result.append((ints[2] >> (i * 8)) & 0xFF)
-
-        enc_diff = bytearray()
-        for i in range(2, len(data)):
-            ints[0] = ints[1]
-            ints[1] = ints[2]
-            ints[2] = int(round(data[i] * fp))
-            extrapol = ints[1] + (ints[1] - ints[0])
-
-            diff = ints[2] - extrapol
-            enc_diff += self._encodeInt(diff)
-            for i in range(1, len(enc_diff), 2):
-                final_byte = enc_diff[i] & 0xF | enc_diff[i - 1] << 4
-                result.append(final_byte)
-            if len(enc_diff) % 2 != 0:
-                enc_diff = bytearray([enc_diff[-1]])
-            else:
-                enc_diff = bytearray()
-
-        self.encoded_data = result
-        return result
+        pass
 
     def decode_linear(self):
         """
@@ -294,45 +179,7 @@ class MSNumpress:
                 original data
 
         """
-        ints = [0 for x in range(3)]
-        data = self.encoded_data
-
-        if len(data) < 8:
-            raise Exception("Corrupt input data.\nnot enough bytes to read fixed point")
-
-        enc_fp = data
-        fp = self._decode_fixed_point(enc_fp)
-
-        if len(data) < 12:
-            raise Exception("Corrupt input data.\nnot enough bytes to read first value")
-
-        for i in range(4):
-            ints[1] = ints[1] | ((0xFF & (data[8 + i])) << (i * 8))
-        i1 = ints[1] / fp
-
-        if len(data) < 16:
-            raise Exception("Corrupt input data\nnot enough bytes to read second value")
-
-        for i in range(4):
-            ints[2] = ints[2] | ((0xFF & (data[12 + i])) << (i * 8))
-        i2 = ints[2] / fp
-
-        diff_vals = self._decode_ints_from_bytearray(16, fp)
-        result = [0 for x in range(len(diff_vals) + 2)]
-        result[0] = i1
-        result[1] = i2
-        i = 2
-        for diff in diff_vals:
-            ints[0] = ints[1]
-            ints[1] = ints[2]
-            ints[2] = diff
-            extrapol = ints[1] + (ints[1] - ints[0])
-            val = extrapol + ints[2]
-            result[i] = val / fp
-            ints[2] = val
-            i += 1
-
-        return result
+        pass
 
     def _decode_ints_from_bytearray(self, pos, normalization=1):
         """
@@ -345,36 +192,7 @@ class MSNumpress:
         Returns:
             results (list): ...
         """
-        # results = np.empty(len(self.encoded_data) * 2)
-        results = [0 for x in range(len(self.encoded_data) * 2)]
-        leading_count = None
-        i = 0
-        while pos < len(self.encoded_data):
-            current_byte = "{0:02x}".format(self.encoded_data[pos])
-            for byte_pos in [0, 1]:
-                hb = current_byte[byte_pos]
-                if leading_count is None:
-                    if hb == "8":
-                        results[i] = 0
-                        i += 1
-                    else:
-                        leading_count = int(hb, 16)
-                        hex_str = ""
-                        cb = leading_count - (8 * math.floor(leading_count / 8))
-                else:
-                    hex_str = "{0}{1}".format(hb, hex_str)
-                    cb += 1
-                    try:
-                        1 / (cb - 8)
-                    except:
-                        final_int = int(self.Filler[leading_count] + hex_str, 16)
-                        if final_int > 0x7FFFFFFF:
-                            final_int -= 0x100000000
-                        results[i] = final_int
-                        i += 1
-                        leading_count = None
-            pos += 1
-        return results[:i]
+        pass
 
     def encode_pic(self):
         """
@@ -385,26 +203,7 @@ class MSNumpress:
             result (bytearray): array with rounded
                 ion count data in bytes
         """
-        # need to be optimized
-        res = bytearray()
-        final = bytearray()
-
-        for val in self.decoded_data:
-            val = int(round(val))  # simply round
-            enc_int = self._encodeInt(val)
-            res.extend(enc_int)
-
-        # assure res has an even length
-        if len(res) % 2 != 0:
-            res.append(0)
-
-        # pull halfbytes together
-        for i in range(1, len(res), 2):
-            val = (res[i - 1] << 4) | res[i] & 0xF
-            final.append(val)
-
-        self.encoded_data = final
-        return final
+        pass
 
     def decode_pic(self):
         """
@@ -487,15 +286,7 @@ class MSNumpress:
         Returns:
             result (bytearray): short logged float compressed bytearray
         """
-        data = self.decoded_data
-        self.fixed_point = self._slof_fixed_point()
-        res = self._encode_fixed_point(self.fixed_point)
-        for i in range(len(data)):
-            x = math.floor((math.log(data[i] + 1)) * self.fixed_point + 0.5)
-            res.append(0xFF & x)
-            res.append(x >> 8)
-        self.encoded_data = res
-        return res
+        pass
 
     def decode_slof(self):
         """
@@ -557,17 +348,7 @@ class MSNumpress:
         Returns:
             res (bytearray): encoded fixed point
         """
-        res = bytearray(8)
-        fp = value
-        fp = struct.pack("<d", fp)
-        fp = struct.unpack("<q", fp)[0]
-        if self.is_little_endian:
-            for i in range(8):
-                res[7 - i] = (fp >> (8 * i)) & 0xFF
-        else:
-            for i in range(7, -1, -1):
-                res[7 - i] = (fp >> (8 * i)) & 0xFF
-        return res
+        pass
 
     def _decode_fixed_point(self, value):
         """

@@ -58,8 +58,7 @@ class IndexedGzip:
 
     def _build_index(self):
         """Use the GSGR class to retrieve the index from the file and save it."""
-        self.Reader = GSGR(self.path)
-        self.offset_dict = self.Reader.index
+        pass
 
     def read(self, size=-1):
         """
@@ -96,8 +95,7 @@ class IndexedGzip:
 
     def close(self):
         """Close the handlers."""
-        self.Reader.close()
-        self.file_handler.close()
+        pass
 
 
 if __name__ == "__main__":

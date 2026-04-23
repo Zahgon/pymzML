@@ -50,7 +50,7 @@ class StandardGzip(object):
         return
 
     def close(self):
-        self.file_handler.close()
+        pass
 
     def _build_index(self):
         """

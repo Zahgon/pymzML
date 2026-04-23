@@ -97,76 +97,32 @@ class GSGR(object):
         Returns:
             data (str): indexed text block as string
         """
-        start = self.index[index]
-        try:
-            end = self.index[int(index) + 1]
-        except:
-            end = self.file_in.seek(0, 2)
-        self.file_in.seek(start)
-        readSize = end - start
-        comp_data = self.file_in.read(readSize)
-        data = zlib.decompress(comp_data, -zlib.MAX_WBITS)
-        return data
+        pass
 
     def _check_magic_bytes(self):
         """
         Check if file is a gzip file.
         """
-        # self.file_in.seek(0) # make sure file pointer is at start
-        mb = self.file_in.read(2)
-        return mb == self.magic_bytes
+        pass
 
     def _read_basic_header(self):
         """
         Read and save compression method, bitflags, changetime,
         compression speed and os.
         """
-        self.file_in.seek(2)  # make sure filepoiner is at correct position
-        vals = struct.unpack("<BBLBB", self.file_in.read(8))
-        self.cm = vals[0]
-        self.flg = vals[1]
-        self.mtime = vals[2]
-        self.xfl = vals[3]
-        self.os = vals[4]
+        pass
 
     def _read_until_zero(self):
         """
         Read input until \x00 is reached
         """
-        buf = b""
-        c = self.file_in.read(1)
-        while c != b"\x00":
-            buf += c
-            c = self.file_in.read(1)
-        return buf
+        pass
 
     def _read_index(self):
         """
         Read and save offset dict from indexed gzip file
         """
-        self.index = OrderedDict()
-        self.file_in.seek(10)  # make sure file pointer is at right position
-        mb = self.file_in.read(3)
-        if mb != b"FU\x01":  # All hail MK!
-            print("No index in comment field found. No random access possible")
-            self.indexed = False
-        lengths = struct.unpack("<BB", self.file_in.read(2))
-        self.idx_len = lengths[0]
-        self.offset_len = lengths[1]
-        ID_block = b""
-        while b"\x00" not in ID_block:
-            ID_block = self.file_in.read(self.idx_len)
-            OffsetBlock = self.file_in.read(self.offset_len)
-            try:
-                try:
-                    Identifier = int(ID_block.decode("latin-1").strip("¬"))
-                except:
-                    Identifier = ID_block.decode("latin-1").strip("¬")
-                Offset = int(OffsetBlock.decode("latin-1").strip("¬"))
-                self.index[Identifier] = Offset
-            except:
-                break
-        self.file_in.seek(0)
+        pass
 
     def read(self, size=-1):
         """
@@ -196,7 +152,7 @@ class GSGR(object):
         """
         Close the internal Filehandler
         """
-        self.file_in.close()
+        pass
 
 
 if __name__ == "__main__":

@@ -6,15 +6,7 @@ from pymzml.run import Reader
 
 
 def create_database_from_file(db_name, file_path):
-    conn = sqlite3.connect(db_name + ".db")
-    Run = Reader("./tests/data/example.mzML")
-    with conn:
-        cursor = conn.cursor()
-        cursor.execute("CREATE TABLE Spectra(ID INT, xml TEXT)")
-        for spectrum in Run:
-            params = (spectrum.ID, spectrum.to_string())
-            cursor.execute("INSERT INTO Spectra VALUES(?, ?)", params)
-    return True
+    pass
 
 
 class SQLiteDatabase(object):
@@ -51,9 +43,7 @@ class SQLiteDatabase(object):
         return spectrum
 
     def get_spectrum_count(self):
-        self.cursor.execute("SELECT COUNT(*) from spectra")
-        num = self.cursor.fetchone()[0]
-        return num
+        pass
 
     def read(self, size=-1):
         # implement read so it starts reading in first ID,

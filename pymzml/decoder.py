@@ -106,9 +106,7 @@ class Decoder:
             callback (:obj:`func`): Callback function to call if decoding is
                 finished. Should be :py:meth:`~pymzml.spec.Spectrum._register`.
         """
-        ZE_POOL = Pool(processes=2)
-
-        ZE_POOL.starmap(_decode, data)
+        pass
 
     def _error_callback(self, result):
         """ """

@@ -74,11 +74,11 @@ class Factory(object):
 
     def __return_max_y(self, i):
         """ """
-        return self.y_max[i]
+        pass
 
     def __return_neg_offset_0(self, i):
         """ """
-        return 0.0 - (self.y_max[i] * (self.offset * 0.05))
+        pass
 
     def new_plot(self, MS_precision="5e-6", title=None):
         """
@@ -102,13 +102,7 @@ class Factory(object):
 
     def newPlot(self, MS_precision="5e-6", title=None):
         """Deprecated since version 1.2."""
-        # Is this ok, pass the Factory.self to Spectrum class???
-        # Id just make deprecation warning a function independent of any class
-        # Also, this just looks wrong
-        spec.Spectrum.deprecation_warning(
-            self, function_name=sys._getframe().f_code.co_name
-        )
-        self.new_plot(MS_precision=MS_precision, title=title)
+        pass
 
     def add(
         self,
@@ -523,24 +517,7 @@ class Factory(object):
         Prints summary about the plotting factory, i.e. how many plots and how
         many datasets per plot.
         """
-        print(
-            """
-            Factory holds {0} unique plots
-            """.format(
-                len(self.plots)
-            )
-        )
-        for i, plot in enumerate(self.plots):
-            print("\t\tPlot {0} holds {1} unique datasets".format(i, len(plot)))
-            for j, dataset in enumerate(plot):
-                print(
-                    "\t\t\tDataset {0} holds {1} datapoints".format(
-                        j, len(dataset["x"])
-                    )
-                )
-
-        print()
-        return
+        pass
 
     def save(
         self, filename=None, mz_range=None, int_range=None, layout=None, write_pdf=False
@@ -649,13 +626,7 @@ class Factory(object):
             plots (dict): JSON compatible python dict
 
         """
-        for i, plot in enumerate(self.plots):
-            for j, trace in enumerate(plot):
-                self.plots[i][j]["y"] = [
-                    self.function_mapper[x](i) if x in self.function_mapper else x
-                    for x in trace["y"]
-                ]
-        return self.plots
+        pass
 
 
 if __name__ == "__main__":

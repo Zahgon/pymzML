@@ -112,12 +112,7 @@ class OboTranslator(object):
 
     @classmethod
     def from_cache(cls, version):
-        version = cls.__normalize_version(version)
-        try:
-            return cls._obo_instance_cache[version]
-        except KeyError:
-            inst = cls._obo_instance_cache[version] = cls(version)
-            return inst
+        pass
 
     def __setitem__(self, key, value):
         raise TypeError("OBO translator dictionaries only support assignment via .add")
@@ -149,14 +144,7 @@ class OboTranslator(object):
             version (str): The version, normalized to ensure that it has 3
                 parts.
         """
-        if version is not None:
-            parts = version.split(".")
-
-            missing_parts = 3 - len(parts)
-            if missing_parts > 0:
-                version = ".".join(parts + ["0"] * missing_parts)
-
-        return version
+        pass
 
     def download_obo(self, version, obo_file):
         uri = f"https://raw.githubusercontent.com/pymzml/psi-ms-CV/v{self.version}/psi-ms.obo"
@@ -261,13 +249,7 @@ class OboTranslator(object):
         Returns:
             boolean: True if idTag and name correspond, else False.
         """
-        if not self.__obo_parsed:
-            self.parseOBO()
-
-        if self.id[idTag]["name"] == name:
-            return True
-        else:
-            return False
+        pass
 
 
 if __name__ == "__main__":

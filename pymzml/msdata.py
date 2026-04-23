@@ -50,14 +50,7 @@ class MsData(object):
 
     def _read_accessions(self):
         """Set all required variables for this spectrum."""
-        self.accessions = {}
-        for element in self.element.iter():
-            accession = element.get("accession")
-            name = element.get("name")
-            if accession is not None:
-                self.accessions[name] = accession
-        if "profile spectrum" in self.accessions.keys():
-            self._profile = True
+        pass
 
     def get_element_by_name(self, name):
         """
@@ -70,13 +63,7 @@ class MsData(object):
             obo_version (str, optional): obo version number.
 
         """
-        iterator = self.element.iter()
-        return_ele = None
-        for ele in iterator:
-            if ele.get("name", default=None) == name:
-                return_ele = ele
-                break
-        return return_ele
+        pass
 
     def get_element_by_path(self, hooks):
         """
@@ -97,26 +84,10 @@ class MsData(object):
             ...     'scanWindow', 'cvParam'])
 
         """
-        return_ele = None
-        if len(hooks) > 0:
-            path_array = ["."]
-            for hook in hooks:
-                path_array.append("{ns}{hook}".format(ns=self.ns, hook=hook))
-            path = "/".join(path_array)
-            return_ele = self.element.findall(path)
-
-        return return_ele
+        pass
 
     def _register(self, decoded_tuple):
-        d_type, array = decoded_tuple
-        if d_type == "mz":
-            self._mz = array
-        elif d_type == "i":
-            self._i = array
-        elif d_type == "time":
-            self._time = array
-        else:
-            raise Exception("Unknown data Type ({0})".format(d_type))
+        pass
 
     def _get_encoding_parameters(self, array_type):
         """
@@ -224,13 +195,11 @@ class MsData(object):
         Returns:
             value (float): measured Precision (e.g. 5e-6)
         """
-        return self._measured_precision
+        pass
 
     @measured_precision.setter
     def measured_precision(self, value):
-        self._measured_precision = value
-        self.internal_precision = int(round(50000.0 / (value * 1e6)))
-        return
+        pass
 
     def _decode_to_numpy(self, data, d_array_length, data_type, comp):
         """
@@ -243,40 +212,7 @@ class MsData(object):
 
         d_array_length just for compatibility
         """
-        out_data = b64dec(data)
-        if len(out_data) != 0:
-            if "zlib" in comp or "zlib compression" in comp:
-                out_data = zlib.decompress(out_data)
-            if (
-                "ms-np-linear" in comp
-                or "ms-np-pic" in comp
-                or "ms-np-slof" in comp
-                or "MS-Numpress linear prediction compression" in comp
-                or "MS-Numpress short logged float compression" in comp
-            ):
-                out_data = self._decodeNumpress_to_array(out_data, comp)
-            if data_type == "32-bit float":
-                # one character code may be sufficient too (f)
-                f_type = np.float32
-                out_data = np.frombuffer(out_data, f_type)
-            elif data_type == "64-bit float":
-                # one character code may be sufficient too (d)
-                f_type = np.float64
-                out_data = np.frombuffer(out_data, f_type)
-            elif data_type == "32-bit integer":
-                # one character code may be sufficient too (i)
-                i_type = np.int32
-                out_data = np.frombuffer(out_data, i_type)
-            elif data_type == "64-bit integer":
-                # one character code may be sufficient too (l)
-                i_type = np.int64
-                out_data = np.frombuffer(out_data, i_type)
-            # TODO elif data_type == "null-terminated ASCII string":
-            else:
-                raise ValueError(f"Unsupported data type: {data_type}")
-        else:
-            out_data = np.array([])
-        return out_data
+        pass
 
     def _decode_to_tuple(self, data, d_array_length, float_type, comp):
         """
@@ -287,30 +223,7 @@ class MsData(object):
                 Returns an empty list if there is no raw data or
                 raises an exception if data could not be decoded.
         """
-        dec_data = b64dec(data)
-        if len(dec_data) != 0:
-            if "zlib" in comp or "zlib compression" in comp:
-                dec_data = zlib.decompress(dec_data)
-            if set(["ms-np-linear", "ms-np-pic", "ms-np-slof"]) & set(comp):
-                self._decodeNumpress(data, comp)
-            # else:
-            #     print(
-            #         'New data compression ({0}) detected, cant decompress'.format(
-            #             comp
-            #         )
-            #     )
-            #     sys.exit(1)
-            if float_type == "32-bit float":
-                f_type = "f"
-            elif float_type == "64-bit float":
-                f_type = "d"
-            fmt = "{endian}{array_length}{float_type}".format(
-                endian="<", array_length=d_array_length, float_type=f_type
-            )
-            ret_data = unpack(fmt, dec_data)
-        else:
-            ret_data = []
-        return ret_data
+        pass
 
     def _decodeNumpress_to_array(self, data, compression):
         """
@@ -325,22 +238,7 @@ class MsData(object):
             array (list): Returns the unpacked data as an array of floats.
 
         """
-        result = []
-        comp_ms_tags = [self.calling_instance.OT[comp]["id"] for comp in compression]
-        data = np.frombuffer(data, dtype=np.uint8)
-        if "MS:1002312" in comp_ms_tags:
-            from .decoder import MSDecoder
-
-            result = MSDecoder.decode_linear(data)
-        elif "MS:1002313" in comp_ms_tags:
-            from .decoder import MSDecoder
-
-            result = MSDecoder.decode_pic(data)
-        elif "MS:1002314" in comp_ms_tags:
-            from .decoder import MSDecoder
-
-            result = MSDecoder.decode_slof(data)
-        return result
+        pass
 
     def _median(self, data):
         """
@@ -352,7 +250,7 @@ class MsData(object):
         Returns:
             median (float): median of the input data
         """
-        return np.median(data)
+        pass
 
     def to_string(self, encoding="latin-1", method="xml"):
         """
@@ -368,4 +266,4 @@ class MsData(object):
         Returns:
             element (str)  : xml string representation of the spectrum.
         """
-        return ElementTree.tostring(self.element, encoding=encoding, method=method)
+        pass

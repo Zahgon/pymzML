@@ -82,14 +82,7 @@ class MS_Spectrum(MsData):
 
     def _read_accessions(self):
         """Set all required variables for this spectrum."""
-        self.accessions = {}
-        for element in self.element.iter():
-            accession = element.get("accession")
-            name = element.get("name")
-            if accession is not None:
-                self.accessions[name] = accession
-        if "profile spectrum" in self.accessions.keys():
-            self._profile = True
+        pass
 
     def get_element_by_name(self, name):
         """
@@ -102,13 +95,7 @@ class MS_Spectrum(MsData):
             obo_version (str, optional): obo version number.
 
         """
-        iterator = self.element.iter()
-        return_ele = None
-        for ele in iterator:
-            if ele.get("name", default=None) == name:
-                return_ele = ele
-                break
-        return return_ele
+        pass
 
     def get_element_by_path(self, hooks):
         """
@@ -129,26 +116,10 @@ class MS_Spectrum(MsData):
             ...     'scanWindow', 'cvParam'])
 
         """
-        return_ele = None
-        if len(hooks) > 0:
-            path_array = ["."]
-            for hook in hooks:
-                path_array.append("{ns}{hook}".format(ns=self.ns, hook=hook))
-            path = "/".join(path_array)
-            return_ele = self.element.findall(path)
-
-        return return_ele
+        pass
 
     def _register(self, decoded_tuple):
-        d_type, array = decoded_tuple
-        if d_type == "mz":
-            self._mz = array
-        elif d_type == "i":
-            self._i = array
-        elif d_type == "time":
-            self._time = array
-        else:
-            raise Exception("Unknown data Type ({0})".format(d_type))
+        pass
 
     def _get_encoding_parameters(self, array_type):
         """
@@ -256,13 +227,11 @@ class MS_Spectrum(MsData):
         Returns:
             value (float): measured Precision (e.g. 5e-6)
         """
-        return self._measured_precision
+        pass
 
     @measured_precision.setter
     def measured_precision(self, value):
-        self._measured_precision = value
-        self.internal_precision = int(round(50000.0 / (value * 1e6)))
-        return
+        pass
 
     def _decode_to_numpy(self, data, d_array_length, data_type, comp):
         """
@@ -275,40 +244,7 @@ class MS_Spectrum(MsData):
 
         d_array_length just for compatibility
         """
-        out_data = b64dec(data)
-        if len(out_data) != 0:
-            if "zlib" in comp or "zlib compression" in comp:
-                out_data = zlib.decompress(out_data)
-            if (
-                "ms-np-linear" in comp
-                or "ms-np-pic" in comp
-                or "ms-np-slof" in comp
-                or "MS-Numpress linear prediction compression" in comp
-                or "MS-Numpress short logged float compression" in comp
-            ):
-                out_data = self._decodeNumpress_to_array(out_data, comp)
-            if data_type == "32-bit float":
-                # one character code may be sufficient too (f)
-                f_type = np.float32
-                out_data = np.frombuffer(out_data, f_type)
-            elif data_type == "64-bit float":
-                # one character code may be sufficient too (d)
-                f_type = np.float64
-                out_data = np.frombuffer(out_data, f_type)
-            elif data_type == "32-bit integer":
-                # one character code may be sufficient too (i)
-                i_type = np.int32
-                out_data = np.frombuffer(out_data, i_type)
-            elif data_type == "64-bit integer":
-                # one character code may be sufficient too (l)
-                i_type = np.int64
-                out_data = np.frombuffer(out_data, i_type)
-            # TODO elif data_type == "null-terminated ASCII string":
-            else:
-                raise ValueError(f"Unsupported data type: {data_type}")
-        else:
-            out_data = np.array([])
-        return out_data
+        pass
 
     def _decode_to_tuple(self, data, d_array_length, float_type, comp):
         """
@@ -319,30 +255,7 @@ class MS_Spectrum(MsData):
                 Returns an empty list if there is no raw data or
                 raises an exception if data could not be decoded.
         """
-        dec_data = b64dec(data)
-        if len(dec_data) != 0:
-            if "zlib" in comp or "zlib compression" in comp:
-                dec_data = zlib.decompress(dec_data)
-            if set(["ms-np-linear", "ms-np-pic", "ms-np-slof"]) & set(comp):
-                self._decodeNumpress(data, comp)
-            # else:
-            #     print(
-            #         'New data compression ({0}) detected, cant decompress'.format(
-            #             comp
-            #         )
-            #     )
-            #     sys.exit(1)
-            if float_type == "32-bit float":
-                f_type = "f"
-            elif float_type == "64-bit float":
-                f_type = "d"
-            fmt = "{endian}{array_length}{float_type}".format(
-                endian="<", array_length=d_array_length, float_type=f_type
-            )
-            ret_data = unpack(fmt, dec_data)
-        else:
-            ret_data = []
-        return ret_data
+        pass
 
     def _decodeNumpress_to_array(self, data, compression):
         """
@@ -357,16 +270,7 @@ class MS_Spectrum(MsData):
             array (list): Returns the unpacked data as an array of floats.
 
         """
-        result = []
-        comp_ms_tags = [self.calling_instance.OT[comp]["id"] for comp in compression]
-        data = np.frombuffer(data, dtype=np.uint8)
-        if "MS:1002312" in comp_ms_tags:
-            result = MSDecoder.decode_linear(data)
-        elif "MS:1002313" in comp_ms_tags:
-            result = MSDecoder.decode_pic(data)
-        elif "MS:1002314" in comp_ms_tags:
-            result = MSDecoder.decode_slof(data)
-        return result
+        pass
 
     def _median(self, data):
         """
@@ -378,7 +282,7 @@ class MS_Spectrum(MsData):
         Returns:
             median (float): median of the input data
         """
-        return np.median(data)
+        pass
 
     def to_string(self, encoding="latin-1", method="xml"):
         """
@@ -394,7 +298,7 @@ class MS_Spectrum(MsData):
         Returns:
             element (str)  : xml string representation of the spectrum.
         """
-        return ElementTree.tostring(self.element, encoding=encoding, method=method)
+        pass
 
 
 class Spectrum(MsData):
@@ -707,13 +611,11 @@ class Spectrum(MsData):
         Returns:
             value (float): measured precision (e.g. 5e-6)
         """
-        return self._measured_precision
+        pass
 
     @measured_precision.setter
     def measured_precision(self, value):
-        self._measured_precision = value
-        self.internal_precision = int(round(50000.0 / (value * 1e6)))
-        return
+        pass
 
     @property
     def t_mz_set(self):
@@ -725,27 +627,7 @@ class Spectrum(MsData):
         Returns:
             t_mz_set (set): set of transformed m/z values
         """
-        if self._t_mz_set is None:
-            self._t_mz_set = set()
-            for mz, i in self.peaks("centroided"):
-                self._t_mz_set |= set(
-                    range(
-                        int(
-                            round(
-                                (mz - (mz * self.measured_precision))
-                                * self.internal_precision
-                            )
-                        ),
-                        int(
-                            round(
-                                (mz + (mz * self.measured_precision))
-                                * self.internal_precision
-                            )
-                        )
-                        + 1,
-                    )
-                )
-        return self._t_mz_set
+        pass
 
     @property
     def transformed_mz_with_error(self):
@@ -758,26 +640,7 @@ class Spectrum(MsData):
                 m/z_with_error : [(m/z,intensity), ...], ...\n
                 }\n
         """
-        if self._transformed_mz_with_error is None:
-            self._transformed_mz_with_error = ddict(list)
-            for mz, i in self.peaks("centroided"):
-                for t_mz_with_error in range(
-                    int(
-                        round(
-                            (mz - (mz * self.measured_precision))
-                            * self.internal_precision
-                        )
-                    ),
-                    int(
-                        round(
-                            (mz + (mz * self.measured_precision))
-                            * self.internal_precision
-                        )
-                    )
-                    + 1,
-                ):
-                    self._transformed_mz_with_error[t_mz_with_error].append((mz, i))
-        return self._transformed_mz_with_error
+        pass
 
     @property
     def transformed_peaks(self):
@@ -790,11 +653,7 @@ class Spectrum(MsData):
             Float m/z values are adjusted by the internal precision
             to integers.
         """
-        if self._transformed_peaks is None:
-            self._transformed_peaks = [
-                (self.transform_mz(mz), i) for mz, i in self.peaks("centroided")
-            ]
-        return self._transformed_peaks
+        pass
 
     @property
     def TIC(self):
@@ -804,13 +663,7 @@ class Spectrum(MsData):
         Returns:
             TIC (float): Total Ion Current of the spectrum.
         """
-        if self._TIC is None:
-            self._TIC = float(
-                self.element.find(
-                    "./{ns}cvParam[@accession='MS:1000285']".format(ns=self.ns)
-                ).get("value")
-            )  # put hardcoded MS tags in minimum.py???
-        return self._TIC
+        pass
 
     @property
     def ID(self):
@@ -820,19 +673,7 @@ class Spectrum(MsData):
         Returns:
             ID (str): native ID of the spectrum
         """
-        if self._ID is None:
-            if self.element:
-                match = regex_patterns.SPECTRUM_ID_PATTERN.search(
-                    self.element.get("id", None)
-                )
-                if match:
-                    try:
-                        self._ID = int(match.group(1))
-                    except ValueError:
-                        self._ID = match.group(1)
-                else:
-                    self._ID = self.element.get("id")
-        return self._ID
+        pass
 
     @property
     def id_dict(self):
@@ -842,19 +683,7 @@ class Spectrum(MsData):
         Returns:
             id_dict (dict): key value pairs for all entries in id attribute of a spectrum
         """
-        if self._id_dict is None:
-            tuples = []
-            match = regex_patterns.SPECTRUM_PATTERN3.match(self.element.attrib["id"])
-            if match is not None:
-                captures = match.captures(1)
-                for element in captures:
-                    k, v = element.strip().split("=")
-                    v = int(v)
-                    tuples.append([k, v])
-                self._id_dict = dict(tuples)
-            else:
-                self._id_dict = {}
-        return self._id_dict
+        pass
 
     @property
     def index(self):
@@ -867,13 +696,7 @@ class Spectrum(MsData):
         Note:
             This does not necessarily correspond to the native spectrum ID
         """
-        if self._index is None:
-            self._index = self.element.get("index")
-            try:
-                self._index = int(self._index)
-            except:
-                pass
-        return self._index
+        pass
 
     @property
     def ms_level(self):
@@ -883,15 +706,7 @@ class Spectrum(MsData):
         Returns:
             ms_level (int):
         """
-        if self._ms_level is None:
-            sub_element = self.element.find(
-                ".//{ns}cvParam[@accession='MS:1000511']".format(ns=self.ns)
-            )
-            if sub_element is not None:
-                self._ms_level = int(
-                    sub_element.get("value")
-                )  # put hardcoded MS tags in minimum.py???
-        return self._ms_level
+        pass
 
     @property
     def scan_time(self):
@@ -905,14 +720,7 @@ class Spectrum(MsData):
             scan_time (float):
             scan_time_unit (str):
         """
-        if self._scan_time is None or self._scan_time_unit is None:
-            scan_time_ele = self.element.find(
-                ".//*[@accession='MS:1000016']".format(ns=self.ns)
-            )
-            if scan_time_ele is not None:
-                self._scan_time = float(scan_time_ele.attrib.get("value"))
-                self._scan_time_unit = scan_time_ele.get("unitName", "unicorns")
-        return self._scan_time, self._scan_time_unit
+        pass
 
     # @property
     def scan_time_in_minutes(self):
@@ -925,19 +733,7 @@ class Spectrum(MsData):
         Returns:
             scan_time (float):
         """
-        if self._scan_time_in_minutes is None:
-            self._scan_time, time_unit = self.scan_time
-            if self._scan_time_unit.lower() == "millisecond":
-                self._scan_time_in_minutes = self._scan_time / 1000.0 / 60.0
-            if self._scan_time_unit.lower() == "second":
-                self._scan_time_in_minutes = self._scan_time / 60.0
-            elif self._scan_time_unit.lower() == "minute":
-                self._scan_time_in_minutes = self._scan_time
-            elif self._scan_time_unit.lower() == "hour":
-                self._scan_time_in_minutes = self._scan_time * 60.0
-            else:
-                raise Exception("Time unit '{0}' unknown".format(self._scan_time_unit))
-        return self._scan_time_in_minutes
+        pass
 
     @property
     def selected_precursors(self):
@@ -949,58 +745,7 @@ class Spectrum(MsData):
         Returns:
             selected_precursors (list):
         """
-        if self._selected_precursors is None:
-            selected_precursor_mzs = self.element.findall(
-                ".//*[@accession='MS:1000744']"
-            )
-            selected_precursor_is = self.element.findall(
-                ".//*[@accession='MS:1000042']"
-            )
-            selected_precursor_cs = self.element.findall(
-                ".//*[@accession='MS:1000041']"
-            )
-            precursors = self.element.findall(
-                "./{ns}precursorList/{ns}precursor".format(ns=self.ns)
-            )
-
-            mz_values = []
-            i_values = []
-            charges = []
-            ids = []
-            for obj in selected_precursor_mzs:
-                mz = obj.get("value")
-                mz_values.append(float(mz))
-            for obj in selected_precursor_is:
-                i = obj.get("value")
-                i_values.append(float(i))
-            for obj in selected_precursor_cs:
-                c = obj.get("value")
-                charges.append(int(c))
-            for prec in precursors:
-                spec_ref = prec.get("spectrumRef")
-                if spec_ref is not None:
-                    ids.append(
-                        regex_patterns.SPECTRUM_ID_PATTERN.search(spec_ref).group(1)
-                    )
-                else:
-                    ids.append(None)
-                # ids.append()
-            self._selected_precursors = []
-            for pos, mz in enumerate(mz_values):
-                dict_2_save = {"mz": mz}
-                for key, list_of_values in [
-                    ("i", i_values),
-                    ("charge", charges),
-                    ("precursor id", ids),
-                    ("element", precursors),
-                ]:
-                    try:
-                        dict_2_save[key] = list_of_values[pos]
-                    except:
-                        continue
-                self._selected_precursors.append(dict_2_save)
-
-        return self._selected_precursors
+        pass
 
     @property
     def precursors(self):
@@ -1009,30 +754,10 @@ class Spectrum(MsData):
         Returns:
             precursor(list): list of precursor ids for this spectrum.
         """
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        if not self._precursors:
-            precursors = self.element.findall(
-                "./{ns}precursorList/{ns}precursor".format(ns=self.ns)
-            )
-            self._precursors = []
-            for prec in precursors:
-                spec_ref = prec.get("spectrumRef")
-                self._precursors.append(
-                    regex_patterns.SPECTRUM_ID_PATTERN.search(spec_ref).group(1)
-                )
-        return self._precursors
+        pass
 
     def remove_precursor_peak(self):
-        peaks = self.peaks("centroided")
-        for precursor in self.selected_precursors:
-            mz = precursor["mz"]
-            hp = self.has_peak(mz)
-            if hp:
-                for p in hp:
-                    peaks = peaks[(peaks[:, 0] != p[0])]
-        self.set_peaks(peaks, "centroided")
-        self.set_peaks(peaks, "raw")
-        return peaks
+        pass
 
     @property
     def mz(self):
@@ -1046,17 +771,12 @@ class Spectrum(MsData):
         Returns:
             mz (list): list of m/z values of spectrum.
         """
-        if self._mz is None:
-            params = self._get_encoding_parameters("m/z array")
-            self._mz = self._decode(*params)
-        return self._mz
+        pass
 
     @mz.setter
     def mz(self, mz_list):
         """"""
-        mz_list = np.array(mz_list, dtype=np.float64)
-        mz_list.sort()
-        self._mz = mz_list
+        pass
 
     @property
     def i(self):
@@ -1071,14 +791,11 @@ class Spectrum(MsData):
         Returns
             i (list): list of intensity values from the analyzed spectrum
         """
-        if self._i is None:
-            params = self._get_encoding_parameters("intensity array")
-            self._i = self._decode(*params)
-        return self._i
+        pass
 
     @i.setter
     def i(self, intensity_list):
-        self._i = intensity_list
+        pass
 
     def peaks(self, peak_type):
         """
@@ -1091,87 +808,22 @@ class Spectrum(MsData):
         Returns:
             peaks (list or ndarray): list or numpy array of mz/i tuples or arrays
         """
-        if self._peak_dict[peak_type] is None:
-            if self._peak_dict["raw"] is None:
-                mz_params = self._get_encoding_parameters("m/z array")
-                i_params = self._get_encoding_parameters("intensity array")
-                mz = self._decode(*mz_params)
-                i = self._decode(*i_params)
-                arr = np.stack((mz, i), axis=-1)
-                self._peak_dict[peak_type] = arr
-            if peak_type == "raw":
-                pass
-            elif peak_type == "centroided":
-                self._peak_dict["centroided"] = self._centroid_peaks()
-            elif peak_type == "reprofiled":
-                self._peak_dict["reprofiled"] = self._reprofile_Peaks()
-            elif peak_type == "deconvoluted":
-                self._peak_dict["deconvoluted"] = self._deconvolute_peaks()
-            else:
-                raise KeyError
-
-        if not isinstance(self._peak_dict[peak_type], np.ndarray):
-            peaks = self._array(self._peak_dict[peak_type])
-        else:
-            peaks = self._peak_dict[peak_type]
-        if peak_type == "reprofiled":
-            peaks = list(self._peak_dict[peak_type].items())
-            peaks.sort(key=itemgetter(0))
-        return peaks
+        pass
 
     @lru_cache()
     def get_array(self, arr_name):
-        array_params = self._get_encoding_parameters(arr_name)
-        array = self._decode(*array_params)
-        if len(array) == 0:
-            array = None
-            _ = self.get_all_arrays_in_spec(not_found_array=arr_name)
-        return array
+        pass
 
     def get_tims_tof_ion_mobility(
         self, array_name="mean inverse reduced ion mobility array"
     ):
-        arr = self.get_array(array_name)
-        if arr is None:
-            _ = self.get_all_arrays_in_spec(not_found_array=array_name)
-        return arr
+        pass
 
     def get_all_arrays_in_spec(self, not_found_array=None):
-        b_data_string = "./{ns}binaryDataArrayList/{ns}binaryDataArray/{ns}cvParam[@unitCvRef='MS']".format(
-            ns=self.ns
-        )
-        b_data_arrays = self.element.findall(b_data_string)
-        array_names = [arr.attrib["name"] for arr in b_data_arrays]
-        formatted_array_names = []
-        for name in array_names:
-            formatted_array_names.append("\t- {name}".format(name=name))
-        if not_found_array is not None:
-            print(
-                "Requested array ({not_found_array}) not found.\nAvailable arrays are:".format(
-                    not_found_array=not_found_array
-                )
-            )
-            print("\n".join(formatted_array_names))
-        return array_names
+        pass
 
     def _deconvolute_peaks(self, *args, **kwargs):
-        if DECON_DEP is True:
-            peaks = self.peaks("centroided")
-            # pack peak matrix into expected structure
-            peaks = [simple_peak(p[0], p[1], 0.01) for p in peaks]
-            decon_result = deconvolute_peaks(peaks, *args, **kwargs)
-            dpeaks = decon_result.peak_set
-            # pack deconvoluted peak list into matrix structure
-            dpeaks_mat = np.zeros((len(dpeaks), 3), dtype=float)
-            for i, dp in enumerate(dpeaks):
-                dpeaks_mat[i, :] = dp.neutral_mass, dp.intensity, dp.charge
-            return dpeaks_mat
-        else:
-            if self._ms_deisotop_warning_printed is False:
-                print(
-                    "ms_deisotope is missing, please install using pip install ms_deisotope"
-                )
-                self._ms_deisotop_warning_printed = True
+        pass
 
     def set_peaks(self, peaks, peak_type):
         """
@@ -1182,49 +834,7 @@ class Spectrum(MsData):
             peak_type(str): Either raw, centroided or reprofiled
 
         """
-        peak_type = peak_type.lower()
-        # reset after changing peaks
-        self._transformed_mass_with_error = None
-        self._transformed_mz_with_error = None
-        if peak_type == "raw":
-            # if not isinstance(peaks, np.ndarray):
-            #     peaks = np.array(peaks)
-            self._peak_dict["raw"] = peaks
-            try:
-                self._mz = self.peaks("raw")[:, 0]
-                self._i = self.peaks("raw")[:, 1]
-            except IndexError:
-                self._mz = np.array([])
-                self._i = np.array([])
-
-        elif peak_type == "centroided":
-            # if not isinstance(peaks, np.ndarray):
-            #     peaks = np.array(peaks)
-            self._peak_dict["centroided"] = peaks
-            try:
-                self._mz = self.peaks("raw")[:, 0]
-                self._i = self.peaks("raw")[:, 1]
-            except IndexError:
-                self._mz = np.array([])
-                self._i = np.array([])
-
-        elif peak_type == "reprofiled":
-            try:
-                self._peak_dict["reprofiled"] = peaks
-            except TypeError:
-                self._peak_dict["reprofiled"] = None
-        elif peak_type == "deconvoluted":
-            self._peak_dict["deconvoluted"] = peaks
-            try:
-                self._mz = self.peaks("raw")[:, 0]
-                self._i = self.peaks("raw")[:, 1]
-            except IndexError:
-                self._mz = np.array([])
-        else:
-            raise Exception(
-                "Peak type is not suppported\n"
-                'Choose either "raw", "centroided" or "reprofiled"'
-            )
+        pass
 
     def _centroid_peaks(self):
         """
@@ -1234,63 +844,7 @@ class Spectrum(MsData):
         Returns:
             centroided_peaks (list): list of centroided m/z, i tuples
         """
-
-        try:
-            profile_ot = self.obo_translator.name.get("profile spectrum", None)
-            if profile_ot is None:
-                profile_ot = self.obo_translator.name.get("profile mass spectrum", None)
-            acc = profile_ot["id"]
-            is_profile = (
-                True
-                if self.element.find(
-                    ".//*[@accession='{acc}']".format(ns=self.ns, acc=acc)
-                )
-                is not None
-                else None
-            )
-
-        except (TypeError, AttributeError) as e:
-            # user creadted spectrum objects without xml and calling instance cant determine if they are reprofiled or not
-            is_profile = None
-
-        if is_profile is not None or self.reprofiled:  # check if spec is a profile spec
-            tmp = []
-            if self._peak_dict["reprofiled"] is not None:
-                i_array = [i for mz, i in self.peaks("reprofiled")]
-                mz_array = [mz for mz, i in self.peaks("reprofiled")]
-            else:
-                i_array = self.i
-                mz_array = self.mz
-            for pos, i in enumerate(i_array[:-1]):
-                if pos <= 1:
-                    continue
-                if 0 < i_array[pos - 1] < i > i_array[pos + 1] > 0:
-                    x1 = float(mz_array[pos - 1])
-                    y1 = float(i_array[pos - 1])
-                    x2 = float(mz_array[pos])
-                    y2 = float(i_array[pos])
-                    x3 = float(mz_array[pos + 1])
-                    y3 = float(i_array[pos + 1])
-                    if x2 - x1 > (x3 - x2) * 10 or (x2 - x1) * 10 < x3 - x2:
-                        continue
-                    if y3 == y1:
-                        y3 += 0.01 * y1
-
-                    try:
-                        double_log = math.log(y2 / y1) / math.log(y3 / y1)
-                        mue = (double_log * (x1 * x1 - x3 * x3) - x1 * x1 + x2 * x2) / (
-                            2 * (x2 - x1) - 2 * double_log * (x3 - x1)
-                        )
-                        c_squarred = (
-                            x2 * x2 - x1 * x1 - 2 * x2 * mue + 2 * x1 * mue
-                        ) / (2 * math.log(y1 / y2))
-                        A = y1 * math.exp((x1 - mue) * (x1 - mue) / (2 * c_squarred))
-                    except ZeroDivisionError:
-                        continue
-                    tmp.append((mue, A))
-            return tmp
-        else:
-            return self.peaks("raw")
+        pass
 
     def _reprofile_Peaks(self):
         """
@@ -1299,26 +853,7 @@ class Spectrum(MsData):
         Returns:
             reprofiled_peaks (list): list of reprofiled m/z, i tuples
         """
-        tmp = ddict(int)
-        for mz, i in self.peaks("centroided"):
-            # Let the measured precision be 2 sigma of the signal width
-            # When using normal distribution
-            # FWHM = 2 sqt(2 * ln(2)) sigma = 2.3548 sigma
-            s = mz * self.measured_precision * 2  # in before 2
-            s2 = s * s
-            floor = mz - 5.0 * s  # Gauss curve +- 3 sigma
-            ceil = mz + 5.0 * s
-            ip = self.internal_precision / 4
-            # more spacing, i.e. less points describing the gauss curve
-            # -> faster adding
-            for _ in range(int(round(floor * ip)), int(round(ceil * ip)) + 1):
-                if _ % int(5) == 0:
-                    a = float(_) / float(ip)
-                    y = i * math.exp(-1 * ((mz - a) * (mz - a)) / (2 * s2))
-                    tmp[a] += y
-        self.reprofiled = True
-        self.set_peaks(None, "centroided")
-        return tmp
+        pass
 
     def _mz_2_mass(self, mz, charge):
         """
@@ -1331,17 +866,10 @@ class Spectrum(MsData):
         Returns:
             mass (float): Returns mass of a given m/z value
         """
-        return (mz - PROTON) * charge
+        pass
 
     def _set_params_from_reference_group(self, ref_element):
-        ref = self.element.find("{ns}referenceableParamGroupRef".format(ns=self.ns))
-        if ref is not None:
-            ref = ref.get("ref")
-        ele = ref_element.find(".//*[@id='{ref}']".format(ref=ref, ns=self.ns))
-        if ele is not None and ref == ele.get("id"):
-            for param in ele.iter():
-                self.element.append(ele)
-                acc = param.get("accession")
+        pass
 
     # Public functions
 
@@ -1355,12 +883,7 @@ class Spectrum(MsData):
         Returns:
             peaks (list): list of mz, i tuples in the given range.
         """
-        arr = self.peaks(peak_type)
-        peaks = arr[
-            np.where(np.logical_and(arr[:, 0] >= mz_range[0], arr[:, 0] <= mz_range[1]))
-        ]
-        self.set_peaks(peaks, peak_type)
-        return peaks
+        pass
 
     def remove_noise(
         self, mode="median", noise_level=None, signal_to_noise_threshold=1.0
@@ -1380,22 +903,7 @@ class Spectrum(MsData):
             m/z-intensity pairs above the noise threshold
 
         """
-        # Thanks to JD Hogan for pointing it out!
-        callPeaks = self.peaks("raw")
-        # callcentPeaks = self.peaks("centroided")
-        if noise_level is None:
-            noise_level = self.estimated_noise_level(mode=mode)
-        if len(self.peaks("centroided")) != 0:
-            self._peak_dict["centroided"] = self.peaks("centroided")[
-                self.peaks("centroided")[:, 1] / noise_level
-                >= signal_to_noise_threshold
-            ]
-        if len(self.peaks("raw")) != 0:
-            self._peak_dict["raw"] = self.peaks("raw")[
-                self.peaks("raw")[:, 1] / noise_level >= signal_to_noise_threshold
-            ]
-        self._peak_dict["reprofiled"] = None
-        return self
+        pass
 
     def estimated_noise_level(self, mode="median"):
         """
@@ -1412,32 +920,7 @@ class Spectrum(MsData):
 
 
         """
-        if len(self.peaks("centroided")) == 0:  # or is None?
-            return 0
-
-        self.noise_level_estimate = {}
-        if mode not in self.noise_level_estimate.keys():
-            if mode == "median":
-                self.noise_level_estimate["median"] = np.median(
-                    self.peaks("centroided")[:, 1]
-                )
-            elif mode == "mad":
-                median = self.estimated_noise_level(mode="median")
-                self.noise_level_estimate["mad"] = np.median(
-                    abs(self.peaks("centroided")[:, 1] - median)
-                )
-            elif mode == "mean":
-                self.noise_level_estimate["mean"] = sum(
-                    self.peaks("centroided")[:, 1]
-                ) / float(len(self.peaks("centroided")))
-            else:
-                print(
-                    "Do not understand noise level estimation method call with given mode: {0}".format(
-                        mode
-                    )
-                )
-            return_value = self.noise_level_estimate[mode]
-        return return_value
+        pass
 
     def highest_peaks(self, n):
         """
@@ -1465,11 +948,7 @@ class Spectrum(MsData):
         ...                print(mz, i)
 
         """
-        if self._centroided_peaks_sorted_by_i is None:
-            self._centroided_peaks_sorted_by_i = self.peaks("centroided")[
-                self.peaks("centroided")[:, 1].argsort()
-            ]
-        return self._centroided_peaks_sorted_by_i[-n:]
+        pass
 
     def ppm2abs(self, value, ppm_value, direction=1, factor=1):
         """
@@ -1490,8 +969,7 @@ class Spectrum(MsData):
             imprecision (float): imprecision for the given value
 
         """
-        result = value + (value * (ppm_value * factor)) * direction
-        return result
+        pass
 
     def extreme_values(self, key):
         """
@@ -1504,34 +982,7 @@ class Spectrum(MsData):
             extrema (tuple) : tuple of minimal and maximum m/z or intensity
 
         """
-        available_extreme_values = ["mz", "i"]
-        if key not in available_extreme_values:
-            print(
-                "Do not understand extreme request: '{0}'; available values are: {1}".format(
-                    key, available_extreme_values
-                )
-            )
-            exit()
-        if self._extreme_values is None:
-            self._extreme_values = {}
-        try:
-            if key == "mz":
-                all_mz_values = self.peaks("raw")[:, 0]
-                self._extreme_values["mz"] = (all_mz_values.min(), all_mz_values.max())
-                self._extreme_values["mz"] = (
-                    self.peaks("raw")[:, 0].min(),
-                    self.peaks("raw")[:, 0].max(),
-                )
-            else:
-                all_i_values = self.peaks("raw")[:, 1]
-                self._extreme_values["i"] = (
-                    self.peaks("raw")[:, 1].min(),
-                    self.peaks("raw")[:, 1].max(),
-                )
-        except ValueError:
-            # emtpy spectrum
-            self._extreme_values[key] = ()
-        return self._extreme_values[key]
+        pass
 
     def has_peak(self, mz2find):
         """
@@ -1567,8 +1018,7 @@ class Spectrum(MsData):
         [(1016.5404, 19141.735187697403)]
 
         """
-        value = self.transform_mz(mz2find)
-        return self.transformed_mz_with_error[value]
+        pass
 
     def has_overlapping_peak(self, mz):
         """
@@ -1582,12 +1032,7 @@ class Spectrum(MsData):
             Boolean (bool): Returns ``True`` if a nearby peak is detected,
             otherwise ``False``
         """
-        for minus_or_plus in [-1, 1]:
-            target = self.ppm2abs(mz, self.measured_precision, minus_or_plus, 1)
-            temp = self.has_peak(self.ppm2abs(mz, self.measured_precision))
-            if temp and len(temp) > 1:
-                return True
-        return False
+        pass
 
     def similarity_to(self, spec2, round_precision=0):
         """
@@ -1612,33 +1057,7 @@ class Spectrum(MsData):
             vectors. The more similar the specs are, the closer the value is
             to 1.
         """
-        assert isinstance(spec2, Spectrum), "Spectrum 2 is not a pymzML spectrum"
-
-        vector1 = ddict(int)
-        vector2 = ddict(int)
-        mzs = set()
-        for mz, i in self.peaks("raw"):
-            vector1[round(mz, round_precision)] += i
-            mzs.add(round(mz, round_precision))
-        for mz, i in spec2.peaks("raw"):
-            vector2[round(mz, round_precision)] += i
-            mzs.add(round(mz, round_precision))
-
-        z = 0
-        n_v1 = 0
-        n_v2 = 0
-
-        for mz in mzs:
-            int1 = vector1[mz]
-            int2 = vector2[mz]
-            z += int1 * int2
-            n_v1 += int1 * int1
-            n_v2 += int2 * int2
-        try:
-            cosine = z / (math.sqrt(n_v1) * math.sqrt(n_v2))
-        except:
-            cosine = 0.0
-        return cosine
+        pass
 
     def transform_mz(self, value):
         """
@@ -1675,67 +1094,39 @@ class Spectrum(MsData):
             [(1044.5596, 3809.4356300564586)]
 
         """
-        return int(round(value * self.internal_precision))
+        pass
 
     def deprecation_warning(self, function_name):
-        deprecation_lookup = {
-            "similarityTo": "similarity_to",
-            "hasPeak": "has_peak",
-            "extremeValues": "extreme_values",
-            "transformMZ": "transform_mz",
-            "hasOverlappingPeak": "has_overlapping_peak",
-            "highestPeaks": "highest_peaks",
-            "estimatedNoiseLevel": "estimated_noise_level",
-            "removeNoise": "remove_noise",
-            "newPlot": "new_plot",
-            "centroidedPeaks": "peaks",
-            "precursors": "selected_precursors",
-        }
-        warnings.warn(
-            """
-            Function: "{0}" deprecated since version 1.0.0, please use new function: "{1}"
-            """.format(
-                function_name, deprecation_lookup.get(function_name, "not_defined_yet")
-            ),
-            DeprecationWarning,
-        )
+        pass
 
     def similarityTo(self, spec2, round_precision=0):
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        return self.similarity_to(spec2, round_precision=round_precision)
+        pass
 
     def hasPeak(self, mz):
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        return self.has_peak(mz)
+        pass
 
     def extremeValues(self, key):
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        return self.extreme_values(key)
+        pass
 
     def transformMZ(self, value):
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        return self.transform_mz(value)
+        pass
 
     def hasOverlappingPeak(self, mz):
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        return self.has_overlapping_peak(mz)
+        pass
 
     def highestPeaks(self, n):
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        return self.highest_peaks(n)
+        pass
 
     def estimatedNoiseLevel(self, mode="median"):
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        return self.estimated_noise_level(mode=mode)
+        pass
 
     def removeNoise(self, mode="median", noiseLevel=None):
-        self.deprecation_warning(sys._getframe().f_code.co_name)
-        return self.remove_noise(mode=mode, noise_level=noiseLevel)
+        pass
 
     @property
     def centroidedPeaks(self):
         # self.deprecation_warning( sys._getframe().f_code.co_name )
-        return self.peaks("centroided")
+        pass
 
 
 class Chromatogram(MsData):
@@ -1819,15 +1210,12 @@ class Chromatogram(MsData):
 
     @property
     def ID(self):
-        if self._ID is None:
-            self._ID = self.element.get("id")
-        return self._ID
+        pass
 
     @property
     def mz(self):
         """"""
-        print("Chromatogram has no property mz.\nReturn retention time instead")
-        return self.time
+        pass
 
     @property
     def time(self):
@@ -1849,10 +1237,7 @@ class Chromatogram(MsData):
 
     @property
     def i(self):
-        if self._i is None:
-            params = self._get_encoding_parameters("intensity array")
-            self._i = self._decode(*params)
-        return self._i
+        pass
 
     @property
     def profile(self):
@@ -1882,35 +1267,11 @@ class Chromatogram(MsData):
            It requires a list of time/intensity tuples.
 
         """
-        if self._profile is None:
-            if self._time is None and self._i is None:
-                self._profile = []
-                for pos, t in enumerate(self.time):
-                    self._profile.append([t, self.i[pos]])
-                    # much faster than zip ... list(zip(self.mz, self.i))
-            elif self._time is not None and self._i is not None:
-                self._profile = []
-                for pos, t in enumerate(self.time):
-                    self._profile.append([t, self.i[pos]])
-            elif self._profile is None:
-                self._profile = []
-        return self._array(self._profile)
+        pass
 
     @profile.setter
     def profile(self, tuple_list):
-        if len(tuple_list) == 0:
-            return
-        # self._mz, self._i = map(list, zip(*tuple_list))
-        # same here .. zip is soooooo slow :)
-        self._time = []
-        self._i = []
-        for time, i in tuple_list:
-            self._time.append(time)
-            self._i.append(i)
-        self._peaks = tuple_list
-        self._reprofiledPeaks = None
-        self._centroidedPeaks = None
-        return self
+        pass
 
     def peaks(self):
         """
@@ -1939,4 +1300,4 @@ class Chromatogram(MsData):
            It requires a list of time/intensity tuples.
 
         """
-        return self.profile
+        pass

@@ -94,31 +94,28 @@ class GSGW(object):
         """
         Close the internal file object.
         """
-        self.file_out.close()
+        pass
 
     @property
     def file_out(self):
         """
         Output filehandler
         """
-        if self._file_out is None:
-            self._file_out = open(self.file_name, "wb")
-        return self._file_out
+        pass
 
     @property
     def encoding(self):
         """
         Returns the encoding used for this file
         """
-        return self._encoding
+        pass
 
     @encoding.setter
     def encoding(self, encoding):
         """
         Set the file encoding for the output file.
         """
-        assert type(encoding) == str, "encoding must be a string"
-        self._encoding = encoding
+        pass
 
     def _write_gen_header(self, Index=False, FLAGS=None):
         """

@@ -114,10 +114,7 @@ class Chromatogram(MsData):
         Returns:
             ID (str): native ID of the chromatogram
         """
-        if self._ID is None:
-            if self.element:
-                self._ID = self.element.get("id")
-        return self._ID
+        pass
 
     @property
     def mz(self):
@@ -128,8 +125,7 @@ class Chromatogram(MsData):
         Returns:
             time (list): list of time values from the chromatogram
         """
-        print("Chromatogram has no property mz.\nReturn retention time instead")
-        return self.time
+        pass
 
     @property
     def time(self):
@@ -157,10 +153,7 @@ class Chromatogram(MsData):
         Returns:
             i (list): list of intensity values from the analyzed chromatogram
         """
-        if self._i is None:
-            params = self._get_encoding_parameters("intensity array")
-            self._i = self._decode(*params)
-        return self._i
+        pass
 
     @property
     def profile(self):
@@ -190,19 +183,7 @@ class Chromatogram(MsData):
            It requires a list of time/intensity tuples.
 
         """
-        if self._profile is None:
-            if self._time is None and self._i is None:
-                self._profile = []
-                for pos, t in enumerate(self.time):
-                    self._profile.append([t, self.i[pos]])
-                    # much faster than zip ... list(zip(self.mz, self.i))
-            elif self._time is not None and self._i is not None:
-                self._profile = []
-                for pos, t in enumerate(self.time):
-                    self._profile.append([t, self.i[pos]])
-            elif self._profile is None:
-                self._profile = []
-        return self._array(self._profile)
+        pass
 
     @profile.setter
     def profile(self, tuple_list):
@@ -212,17 +193,7 @@ class Chromatogram(MsData):
         Args:
             tuple_list (list): list of tuples (time, intensity)
         """
-        if len(tuple_list) == 0:
-            return
-        self._time = []
-        self._i = []
-        for time, i in tuple_list:
-            self._time.append(time)
-            self._i.append(i)
-        self._peaks = tuple_list
-        self._reprofiledPeaks = None
-        self._centroidedPeaks = None
-        return self
+        pass
 
     def peaks(self):
         """
@@ -251,7 +222,7 @@ class Chromatogram(MsData):
            It requires a list of time/intensity tuples.
 
         """
-        return self.profile
+        pass
 
     @property
     def chromatogram_type(self):
@@ -261,34 +232,7 @@ class Chromatogram(MsData):
         Returns:
             chromatogram_type (str): chromatogram type
         """
-        if self._chromatogram_type is None:
-            for element in self.element.iter():
-                if element.tag.endswith("}cvParam"):
-                    accession = element.get("accession")
-                    # Check for chromatogram type accessions
-                    if accession in [
-                        "MS:1000235",  # total ion current chromatogram
-                        "MS:1000627",  # selected ion current chromatogram
-                        "MS:1000628",  # basepeak intensity chromatogram
-                        "MS:1000810",  # chromatogram
-                        "MS:1000811",  # chromatogram created by spectrum aggregation
-                        "MS:1000812",  # single ion monitoring chromatogram
-                        "MS:1000813",  # multiple reaction monitoring chromatogram
-                        "MS:1000814",  # selected reaction monitoring chromatogram
-                        "MS:1000815",  # consecutive reaction monitoring chromatogram
-                        "MS:1001472",  # selected ion monitoring chromatogram
-                        "MS:1001473",  # selected reaction monitoring chromatogram
-                        "MS:1001474",  # consecutive reaction monitoring chromatogram
-                        "MS:1001475",  # targeted SIM chromatogram
-                        "MS:1001476",  # automatic SIM chromatogram
-                        "MS:1001477",  # targeted SRM chromatogram
-                        "MS:1001478",  # automatic SRM chromatogram
-                        "MS:1001479",  # targeted CRM chromatogram
-                        "MS:1001480",  # automatic CRM chromatogram
-                    ]:
-                        self._chromatogram_type = element.get("name")
-                        break
-        return self._chromatogram_type
+        pass
 
     @property
     def polarity(self):
@@ -298,18 +242,7 @@ class Chromatogram(MsData):
         Returns:
             polarity (str): polarity (positive scan or negative scan)
         """
-        if self._polarity is None:
-            for element in self.element.iter():
-                if element.tag.endswith("}cvParam"):
-                    accession = element.get("accession")
-                    # Check for polarity accessions
-                    if accession in [
-                        "MS:1000129",  # negative scan
-                        "MS:1000130",  # positive scan
-                    ]:
-                        self._polarity = element.get("name")
-                        break
-        return self._polarity
+        pass
 
     @property
     def precursor_mz(self):
@@ -319,19 +252,7 @@ class Chromatogram(MsData):
         Returns:
             precursor_mz (float): precursor m/z value
         """
-        if self._precursor_mz is None:
-            precursor = self.element.find(f".//{self.ns}precursor")
-            if precursor is not None:
-                isolation_window = precursor.find(f".//{self.ns}isolationWindow")
-                if isolation_window is not None:
-                    for element in isolation_window.iter():
-                        if (
-                            element.tag.endswith("}cvParam")
-                            and element.get("accession") == "MS:1000827"
-                        ):  # isolation window target m/z
-                            self._precursor_mz = float(element.get("value"))
-                            break
-        return self._precursor_mz
+        pass
 
     @property
     def product_mz(self):
@@ -341,19 +262,7 @@ class Chromatogram(MsData):
         Returns:
             product_mz (float): product m/z value
         """
-        if self._product_mz is None:
-            product = self.element.find(f".//{self.ns}product")
-            if product is not None:
-                isolation_window = product.find(f".//{self.ns}isolationWindow")
-                if isolation_window is not None:
-                    for element in isolation_window.iter():
-                        if (
-                            element.tag.endswith("}cvParam")
-                            and element.get("accession") == "MS:1000827"
-                        ):  # isolation window target m/z
-                            self._product_mz = float(element.get("value"))
-                            break
-        return self._product_mz
+        pass
 
     def get_chromatogram_properties(self):
         """
@@ -362,11 +271,4 @@ class Chromatogram(MsData):
         Returns:
             properties (dict): dictionary with chromatogram properties
         """
-        properties = {
-            "id": self.ID,
-            "chromatogram_type": self.chromatogram_type,
-            "polarity": self.polarity,
-            "precursor_mz": self.precursor_mz,
-            "product_mz": self.product_mz,
-        }
-        return properties
+        pass

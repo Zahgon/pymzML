@@ -32,7 +32,7 @@ class FileInterface(object):
 
     def close(self):
         """Close the internal file handler."""
-        self.file_handler.close()
+        pass
 
     def _open(self, path_or_file):
         """
@@ -48,21 +48,7 @@ class FileInterface(object):
             :py:class:`~pymzml.file_classes.standardMzml.StandardMzml`,
             based on the file ending of 'path'
         """
-        if isinstance(path_or_file, BytesIO):
-            return bytesMzml.BytesMzml(
-                path_or_file, self.encoding, self.build_index_from_scratch
-            )
-        if path_or_file.endswith(".gz"):
-            if self._indexed_gzip(path_or_file):
-                return indexedGzip.IndexedGzip(path_or_file, self.encoding)
-            else:
-                return standardGzip.StandardGzip(path_or_file, self.encoding)
-        return standardMzml.StandardMzml(
-            path_or_file,
-            self.encoding,
-            self.build_index_from_scratch,
-            index_regex=self.index_regex,
-        )
+        pass
 
     def _indexed_gzip(self, path):
         """
@@ -74,9 +60,7 @@ class FileInterface(object):
         Returns:
             bool : `True` if path is a gzip file with index, else `False`
         """
-        indexed = False
-        indexed = GSGR.GSGR(path).indexed
-        return indexed
+        pass
 
     def read(self, size=-1):
         """

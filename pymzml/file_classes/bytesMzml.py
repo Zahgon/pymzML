@@ -31,8 +31,7 @@ class BytesMzml(StandardMzml):
             seeker.close()
 
     def get_binary_file_handler(self):
-        self.binary.seek(0)
-        return self.binary
+        pass
 
     def get_file_handler(self, encoding):
-        return TextIOWrapper(self.binary, encoding=encoding)
+        pass

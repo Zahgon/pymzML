@@ -229,23 +229,7 @@ class Factory(object):
         Prints summary about the plotting factory, i.e.how many plots and how
         many datasets per plot.
         """
-        print(
-            """
-        Factory holds {0} unique plots""".format(
-                len(self.plots)
-            )
-        )
-        for i, plot in enumerate(self.plots):
-            print("\t\tPlot {0} holds {1} unique datasets".format(i, len(plot)))
-            for j, dataset in enumerate(plot):
-                print(
-                    "\t\t\tDataset {0} holds {1} datapoints".format(
-                        j, len(dataset["x"])
-                    )
-                )
-
-        print()
-        return
+        pass
 
     def get_data(self):
         """
@@ -254,13 +238,7 @@ class Factory(object):
         Returns:
             plots (dict): JSON compatible python dict
         """
-        for i, plot in enumerate(self.plots):
-            for j, trace in enumerate(plot):
-                self.plots[i][j]["y"] = [
-                    self.function_mapper[x](i) if x in self.function_mapper else x
-                    for x in trace["y"]
-                ]
-        return self.plots
+        pass
 
     def save(self, filename=None, xLimits=None):
         """
